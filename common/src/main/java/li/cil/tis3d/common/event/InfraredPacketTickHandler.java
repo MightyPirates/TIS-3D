@@ -2,6 +2,7 @@
 
 package li.cil.tis3d.common.event;
 
+import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.event.events.common.TickEvent;
 import li.cil.tis3d.common.entity.InfraredPacketEntity;
 
@@ -24,6 +25,7 @@ public final class InfraredPacketTickHandler {
 
     public static void initialize() {
         TickEvent.SERVER_POST.register(level -> onServerTick());
+        LifecycleEvent.SERVER_STOPPED.register(server -> onServerStopped());
     }
 
     // --------------------------------------------------------------------- //
@@ -48,5 +50,11 @@ public final class InfraredPacketTickHandler {
         pendingRemovals.clear();
 
         livePackets.forEach(InfraredPacketEntity::updateLifetime);
+    }
+
+    private static void onServerStopped() {
+        livePackets.clear();
+        pendingRemovals.clear();
+        pendingAdds.clear();
     }
 }
