@@ -54,8 +54,7 @@ public final class SubmitBufferSource {
             if (recorder.vertexCount == 0) {
                 return;
             }
-            final Recorder replay = recorder.copy();
-            collector.submitCustomGeometry(poseStack, renderType, (pose, consumer) -> replay.replay(consumer));
+            collector.submitCustomGeometry(poseStack, renderType, (pose, consumer) -> recorder.replay(consumer));
         }
     }
 
@@ -86,19 +85,6 @@ public final class SubmitBufferSource {
         private float[] normals = new float[3 * 16];
         private int[] masks = new int[16];
         private int vertexCount;
-
-        private Recorder copy() {
-            final Recorder other = new Recorder();
-            other.positions = positions.clone();
-            other.colors = colors.clone();
-            other.uvs = uvs.clone();
-            other.uv1s = uv1s.clone();
-            other.uv2s = uv2s.clone();
-            other.normals = normals.clone();
-            other.masks = masks.clone();
-            other.vertexCount = vertexCount;
-            return other;
-        }
 
         private void replay(final VertexConsumer consumer) {
             for (int i = 0; i < vertexCount; i++) {
