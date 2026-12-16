@@ -36,9 +36,9 @@ public final class SubmitBufferSource implements MultiBufferSource {
             if (segment.recorder().vertexCount == 0) {
                 continue;
             }
-            final Recorder replay = segment.recorder().copy();
+            final Recorder recorder = segment.recorder();
             collector.order(i).submitCustomGeometry(poseStack, segment.renderType(),
-                (pose, consumer) -> replay.replay(consumer));
+                (pose, consumer) -> recorder.replay(consumer));
         }
         segments.clear();
     }
@@ -60,19 +60,6 @@ public final class SubmitBufferSource implements MultiBufferSource {
         private float[] normals = new float[3 * 16];
         private int[] masks = new int[16];
         private int vertexCount;
-
-        private Recorder copy() {
-            final Recorder other = new Recorder();
-            other.positions = positions.clone();
-            other.colors = colors.clone();
-            other.uvs = uvs.clone();
-            other.uv1s = uv1s.clone();
-            other.uv2s = uv2s.clone();
-            other.normals = normals.clone();
-            other.masks = masks.clone();
-            other.vertexCount = vertexCount;
-            return other;
-        }
 
         private void replay(final VertexConsumer consumer) {
             for (int i = 0; i < vertexCount; i++) {
