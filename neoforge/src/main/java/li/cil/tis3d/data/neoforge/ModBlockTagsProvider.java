@@ -2,9 +2,13 @@
 
 package li.cil.tis3d.data.neoforge;
 
+import dev.architectury.registry.registries.RegistrySupplier;
 import li.cil.tis3d.api.API;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 
 import java.util.concurrent.CompletableFuture;
@@ -21,8 +25,14 @@ public final class ModBlockTagsProvider extends BlockTagsProvider {
     @Override
     protected void addTags(final HolderLookup.Provider provider) {
         tag(COMPUTERS).add(
-            CASING.get(),
-            CONTROLLER.get()
+            key(CASING),
+            key(CONTROLLER)
         );
+    }
+
+    // --------------------------------------------------------------------- //
+
+    private static ResourceKey<Block> key(final RegistrySupplier<? extends Block> entry) {
+        return ResourceKey.create(Registries.BLOCK, entry.getId());
     }
 }

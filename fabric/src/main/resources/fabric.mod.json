@@ -35,7 +35,7 @@
     "architectury": ">=${architecturyVersion}",
     "minecraft": "${minecraftVersion}",
     "markdown_manual": ">=${manualVersion}",
-    "java": ">=21"
+    "java": ">=25"
   },
   "custom": {
     "mc-publish": {

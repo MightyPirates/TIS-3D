@@ -2,10 +2,9 @@
 
 package li.cil.tis3d.api.module.traits;
 
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.BlockAndTintGetter;
 
-import javax.annotation.Nullable;
 import java.util.OptionalInt;
 
 /**
@@ -30,17 +29,17 @@ public interface ModuleWithBakedModel {
     }
 
     /**
-     * Get the tint color to use for the quads returned by this module.
+     * Get the tint color to use for the quads returned by this module that have tint index 0.
      * <p>
      * Note that only the first tint color by any module in one casing will be used. Using facades with varying tint
      * color in a single casing will lead to wrong results. There's no way around it, so we just live with it.
+     * Quads with other tint indices are not tinted.
      *
-     * @param level     the render-thread safe world access.
-     * @param pos       the position of the casing.
-     * @param tintIndex the tint index to resolve.
-     * @return the color for the specified tint index, if possible.
+     * @param level the render-thread safe world access.
+     * @param pos   the position of the casing.
+     * @return the tint color, if possible.
      */
-    default OptionalInt getTintColor(@Nullable final BlockAndTintGetter level, @Nullable final BlockPos pos, final int tintIndex) {
+    default OptionalInt getTintColor(final BlockAndTintGetter level, final BlockPos pos) {
         return OptionalInt.empty();
     }
 }

@@ -5,8 +5,8 @@ architectury {
 }
 
 dependencies {
-    modImplementation(libs.fabric.loader)
-    modApi(libs.architectury.api)
+    implementation(libs.fabric.loader)
+    api(libs.architectury.api)
 
-    compileOnly(project(path = ":common", configuration = "namedElements"))
+    compileOnly(project(path = ":common"))
 }

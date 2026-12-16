@@ -2,12 +2,16 @@
 
 package li.cil.tis3d.data.neoforge;
 
+import dev.architectury.registry.registries.RegistrySupplier;
 import li.cil.tis3d.api.API;
 import li.cil.tis3d.common.tags.BlockTags;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.TagsProvider;
-import net.minecraft.world.item.Items;
+import net.minecraft.references.ItemIds;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.data.BlockTagCopyingItemTagProvider;
 
@@ -26,36 +30,42 @@ public final class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
         copy(BlockTags.COMPUTERS, COMPUTERS);
 
         tag(MODULES).add(
-            AUDIO_MODULE.get(),
-            DISPLAY_MODULE.get(),
-            EXECUTION_MODULE.get(),
-            FACADE_MODULE.get(),
-            INFRARED_MODULE.get(),
-            KEYPAD_MODULE.get(),
-            QUEUE_MODULE.get(),
-            RANDOM_MODULE.get(),
-            RANDOM_ACCESS_MEMORY_MODULE.get(),
-            READ_ONLY_MEMORY_MODULE.get(),
-            REDSTONE_MODULE.get(),
-            SEQUENCER_MODULE.get(),
-            SERIAL_PORT_MODULE.get(),
-            STACK_MODULE.get(),
-            TERMINAL_MODULE.get(),
-            TIMER_MODULE.get()
+            key(AUDIO_MODULE),
+            key(DISPLAY_MODULE),
+            key(EXECUTION_MODULE),
+            key(FACADE_MODULE),
+            key(INFRARED_MODULE),
+            key(KEYPAD_MODULE),
+            key(QUEUE_MODULE),
+            key(RANDOM_MODULE),
+            key(RANDOM_ACCESS_MEMORY_MODULE),
+            key(READ_ONLY_MEMORY_MODULE),
+            key(REDSTONE_MODULE),
+            key(SEQUENCER_MODULE),
+            key(SERIAL_PORT_MODULE),
+            key(STACK_MODULE),
+            key(TERMINAL_MODULE),
+            key(TIMER_MODULE)
         );
 
         tag(BOOKS).add(
-            BOOK_CODE.get(),
-            BOOK_MANUAL.get(),
-            Items.BOOK,
-            Items.ENCHANTED_BOOK,
-            Items.WRITABLE_BOOK,
-            Items.WRITTEN_BOOK
+            key(BOOK_CODE),
+            key(BOOK_MANUAL),
+            ItemIds.BOOK,
+            ItemIds.ENCHANTED_BOOK,
+            ItemIds.WRITABLE_BOOK,
+            ItemIds.WRITTEN_BOOK
         );
 
         tag(KEYS).add(
-            KEY.get(),
-            KEY_CREATIVE.get()
+            key(KEY),
+            key(KEY_CREATIVE)
         );
+    }
+
+    // --------------------------------------------------------------------- //
+
+    private static ResourceKey<Item> key(final RegistrySupplier<? extends Item> entry) {
+        return ResourceKey.create(Registries.ITEM, entry.getId());
     }
 }

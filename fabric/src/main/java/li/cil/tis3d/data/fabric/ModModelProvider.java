@@ -9,17 +9,17 @@ import li.cil.tis3d.common.block.Blocks;
 import li.cil.tis3d.common.block.CasingBlock;
 import li.cil.tis3d.common.item.Items;
 import net.fabricmc.fabric.api.client.datagen.v1.provider.FabricModelProvider;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator;
 import net.minecraft.client.data.models.model.ItemModelUtils;
-import net.minecraft.client.renderer.block.model.BlockModelDefinition;
-import net.minecraft.client.renderer.block.model.VariantMutator;
-import net.minecraft.client.renderer.block.model.multipart.Condition;
-import net.minecraft.client.renderer.block.model.multipart.KeyValueCondition;
-import net.minecraft.client.renderer.block.model.multipart.Selector;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelDispatcher;
+import net.minecraft.client.renderer.block.dispatch.VariantMutator;
+import net.minecraft.client.renderer.block.dispatch.multipart.Condition;
+import net.minecraft.client.renderer.block.dispatch.multipart.KeyValueCondition;
+import net.minecraft.client.renderer.block.dispatch.multipart.Selector;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
@@ -36,7 +36,7 @@ public final class ModModelProvider extends FabricModelProvider {
     private static final Identifier CONTROLLER_MODEL = modelLocation("block/controller");
 
 
-    public ModModelProvider(final FabricDataOutput output) {
+    public ModModelProvider(final FabricPackOutput output) {
         super(output);
     }
 
@@ -80,9 +80,9 @@ public final class ModModelProvider extends FabricModelProvider {
             }
 
             @Override
-            public BlockModelDefinition create() {
-                return new BlockModelDefinition(Optional.empty(),
-                    Optional.of(new BlockModelDefinition.MultiPartDefinition(selectors)));
+            public BlockStateModelDispatcher create() {
+                return new BlockStateModelDispatcher(Optional.empty(),
+                    Optional.of(new BlockStateModelDispatcher.MultiPartDefinition(selectors)));
             }
         };
     }

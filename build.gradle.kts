@@ -1,12 +1,9 @@
-import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import net.fabricmc.loom.api.LoomGradleExtensionAPI
-import net.fabricmc.loom.task.RemapJarTask
 
 plugins {
     java
     alias(libs.plugins.architectury)
     alias(libs.plugins.loom) apply false
-    alias(libs.plugins.shadow) apply false
     alias(libs.plugins.spotless)
 }
 
@@ -31,21 +28,20 @@ subprojects {
     }
 
     configure<LoomGradleExtensionAPI> {
-        silentMojangMappingsLicense()
+        noIntermediateMappings()
     }
 
     repositories {
-        exclusiveContent {
-            forRepository { maven("https://maven.parchmentmc.org") }
-            filter { includeGroupByRegex("org\\.parchmentmc.*") }
-        }
         exclusiveContent {
             forRepository { maven("https://api.modrinth.com/maven") }
             filter { includeGroup("maven.modrinth") }
         }
         exclusiveContent {
             forRepository { maven("https://maven.blamejared.com") }
-            filter { includeGroup("mezz.jei") }
+            filter {
+                includeGroup("mezz.jei")
+                includeGroup("net.mezzdev.config")
+            }
         }
         exclusiveContent {
             forRepository { maven("https://fnuecke.github.io/maven") }
@@ -55,11 +51,6 @@ subprojects {
 
     dependencies {
         "minecraft"(rootProject.libs.minecraft)
-        val loom = project.extensions.getByName<LoomGradleExtensionAPI>("loom")
-        "mappings"(loom.layered {
-            officialMojangMappings { nameSyntheticMembers = true }
-            parchment("org.parchmentmc.data:parchment-${rootProject.libs.versions.parchment.minecraft.get()}:${rootProject.libs.versions.parchment.mappings.get()}@zip")
-        })
         "compileOnly"("com.google.code.findbugs:jsr305:3.0.2")
     }
 
@@ -76,8 +67,6 @@ val projectConfigurations = mapOf(
 
 for (platform in enabledPlatforms.split(',')) {
     project(":$platform") {
-        apply(plugin = rootProject.libs.plugins.shadow.get().pluginId)
-
         architectury {
             platformSetupLoomIde()
             loader(platform)
@@ -90,7 +79,7 @@ for (platform in enabledPlatforms.split(',')) {
         }
 
         val common = configurations.create("common")
-        val shadowBundle = configurations.create("shadowBundle")
+        val commonBundle = configurations.create("commonBundle")
 
         configurations {
             common.isCanBeResolved = true
@@ -100,13 +89,13 @@ for (platform in enabledPlatforms.split(',')) {
             runtimeClasspath.get().extendsFrom(common)
             getByName("development${projectConfigurations[platform]}").extendsFrom(common)
 
-            shadowBundle.isCanBeResolved = true
-            shadowBundle.isCanBeConsumed = false
+            commonBundle.isCanBeResolved = true
+            commonBundle.isCanBeConsumed = false
         }
 
         dependencies {
-            common(project(path = ":common", configuration = "namedElements")) { isTransitive = false }
-            shadowBundle(
+            common(project(path = ":common")) { isTransitive = false }
+            commonBundle(
                 project(
                     path = ":common",
                     configuration = "transformProduction${projectConfigurations[platform]}"
@@ -115,28 +104,12 @@ for (platform in enabledPlatforms.split(',')) {
         }
 
         tasks {
-            withType<ShadowJar> {
-                exclude("architectury.common.json")
-                configurations = listOf(shadowBundle)
-                archiveClassifier.set("dev-shadow")
-            }
-
-            withType<RemapJarTask> {
-                val shadowJarTask = getByName<ShadowJar>("shadowJar")
-                inputFile.set(shadowJarTask.archiveFile)
-                dependsOn(shadowJarTask)
-                archiveClassifier.set(null as String?)
-            }
-
             jar {
-                archiveClassifier.set("dev")
+                duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+                from(commonBundle.elements.map { jars -> jars.map { zipTree(it) } })
+                exclude("architectury.common.json")
             }
         }
-
-        (components["java"] as AdhocComponentWithVariants)
-            .withVariantsFromConfiguration(configurations["shadowRuntimeElements"]) {
-                skip()
-            }
     }
 }
 
@@ -163,7 +136,7 @@ for (platform in enabledPlatforms.split(',')) {
         }
 
         dependencies {
-            common(project(path = ":gametest-common", configuration = "namedElements")) { isTransitive = false }
+            common(project(path = ":gametest-common")) { isTransitive = false }
             bundle(
                 project(
                     path = ":gametest-common",

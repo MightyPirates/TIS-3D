@@ -11,13 +11,13 @@ import li.cil.tis3d.client.ClientHooks;
 import li.cil.tis3d.common.block.entity.CasingBlockEntity;
 import li.cil.tis3d.util.BlockStateUtils;
 import li.cil.tis3d.util.NBTUtils;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -26,7 +26,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
-import javax.annotation.Nullable;
 import java.util.OptionalInt;
 
 public final class FacadeModule extends AbstractModule implements ModuleWithBlockChangeListener, ModuleWithBakedModel {
@@ -69,7 +68,7 @@ public final class FacadeModule extends AbstractModule implements ModuleWithBloc
 
         if (!trySetFacadeState(state)) {
             if (!getCasing().getCasingLevel().isClientSide()) {
-                player.displayClientMessage(MESSAGE_FACADE_INVALID_TARGET, true);
+                player.sendOverlayMessage(MESSAGE_FACADE_INVALID_TARGET);
             }
 
             // No return false here to avoid popping out module due to invalid block.
@@ -130,8 +129,8 @@ public final class FacadeModule extends AbstractModule implements ModuleWithBloc
     }
 
     @Override
-    public OptionalInt getTintColor(@Nullable final BlockAndTintGetter level, @Nullable final BlockPos pos, final int tintIndex) {
-        return OptionalInt.of(ClientHooks.getBlockTintColor(facadeState, level, pos, tintIndex));
+    public OptionalInt getTintColor(final BlockAndTintGetter level, final BlockPos pos) {
+        return OptionalInt.of(ClientHooks.getBlockTintColor(facadeState, level, pos));
     }
 
     // --------------------------------------------------------------------- //

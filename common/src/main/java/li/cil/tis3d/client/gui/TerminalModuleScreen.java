@@ -6,7 +6,7 @@ import li.cil.tis3d.client.ClientConfig;
 import li.cil.tis3d.common.module.TerminalModule;
 import li.cil.tis3d.util.Color;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -33,12 +33,12 @@ public final class TerminalModuleScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks) {
+    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTicks) {
         // This page intentionally left blank.
     }
 
     @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks) {
+    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTicks) {
         graphics.fill(4, 4, width - 4, 8, Color.WHITE); // Top
         graphics.fill(4, 4, 8, height - 4, Color.WHITE); // Left
         graphics.fill(4, height - 8, width - 4, height - 4, Color.WHITE); // Bottom

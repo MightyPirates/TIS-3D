@@ -194,7 +194,7 @@ public final class ControllerBlockEntity extends ComputerBlockEntity {
             forceStep = true;
             final Vec3 pos = Vec3.atCenterOf(getBlockPos());
             level.playSound(null, pos.x(), pos.y(), pos.z(),
-                SoundEvents.STONE_BUTTON_CLICK_ON, SoundSource.BLOCKS, 0.2f, 0.8f + level.random.nextFloat() * 0.1f);
+                SoundEvents.STONE_BUTTON_CLICK_ON, SoundSource.BLOCKS, 0.2f, 0.8f + level.getRandom().nextFloat() * 0.1f);
         }
     }
 
@@ -305,12 +305,12 @@ public final class ControllerBlockEntity extends ComputerBlockEntity {
                     if (neighborState.isSolidRender()) {
                         continue;
                     }
-                    if (level.random.nextFloat() > 0.25f) {
+                    if (level.getRandom().nextFloat() > 0.25f) {
                         continue;
                     }
-                    final float ox = neighborPos.getX() + level.random.nextFloat();
-                    final float oy = neighborPos.getY() + level.random.nextFloat();
-                    final float oz = neighborPos.getZ() + level.random.nextFloat();
+                    final float ox = neighborPos.getX() + level.getRandom().nextFloat();
+                    final float oy = neighborPos.getY() + level.getRandom().nextFloat();
+                    final float oz = neighborPos.getZ() + level.getRandom().nextFloat();
                     serverLevel.sendParticles(ParticleTypes.FLAME, ox, oy, oz, 5, 0, 0, 0, 0);
                 }
             }

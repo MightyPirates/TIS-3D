@@ -16,7 +16,7 @@ import li.cil.tis3d.common.network.message.CodeBookDataMessage;
 import li.cil.tis3d.util.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -120,22 +120,22 @@ public final class CodeBookScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks) {
-        super.renderBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTicks) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
 
         graphics.blit(RenderPipelines.GUI_TEXTURED, Textures.LOCATION_GUI_BOOK_CODE_BACKGROUND,
             guiX, guiY, 0, 0, GUI_WIDTH, GUI_HEIGHT, 256, 256);
     }
 
     @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks) {
+    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTicks) {
         if (!player.isAlive() || !Items.is(player.getItemInHand(hand), Items.BOOK_CODE)) {
-            Minecraft.getInstance().setScreen(null);
+            Minecraft.getInstance().gui.setScreen(null);
             return;
         }
 
         // Background.
-        super.render(graphics, mouseX, mouseY, partialTicks);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
         // Check page change button availability.
         buttonPreviousPage.visible = data.getSelectedPage() > 0 && data.getPageCount() > 0;
@@ -150,7 +150,7 @@ public final class CodeBookScreen extends Screen {
         final String pageInfo = String.format("%d/%d", data.getSelectedPage() + 1, data.getPageCount());
         final int x = guiX + PAGE_NUMBER_X - getFontRenderer().width(pageInfo) / 2;
         final int y = guiY + PAGE_NUMBER_Y;
-        graphics.drawString(getFontRenderer(), pageInfo, x, y, COLOR_CODE, false);
+        graphics.text(getFontRenderer(), pageInfo, x, y, COLOR_CODE, false);
     }
 
     @Override
@@ -622,7 +622,7 @@ public final class CodeBookScreen extends Screen {
         recompile();
     }
 
-    private void drawProgram(final GuiGraphics graphics, final int mouseX, final int mouseY) {
+    private void drawProgram(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
         int position = 0;
         for (int lineNumber = 0; lineNumber < lines.size(); lineNumber++) {
             final StringBuilder line = lines.get(lineNumber);
@@ -639,20 +639,20 @@ public final class CodeBookScreen extends Screen {
                 final int selected = Math.min(line.length() - prefix, getSelectionEnd() - (position + prefix));
 
                 final String prefixText = line.substring(0, prefix);
-                graphics.drawString(getFontRenderer(), prefixText, currX, lineY, COLOR_CODE, false);
+                graphics.text(getFontRenderer(), prefixText, currX, lineY, COLOR_CODE, false);
                 currX += getFontRenderer().width(prefixText);
 
                 final String selectedText = line.substring(prefix, prefix + selected);
                 final int selectedWidth = getFontRenderer().width(selectedText);
                 graphics.fill(currX - 1, lineY - 1, currX + selectedWidth, lineY + getFontRenderer().lineHeight - 1, COLOR_SELECTION);
-                graphics.drawString(getFontRenderer(), selectedText, currX, lineY, COLOR_CODE_SELECTED, false);
+                graphics.text(getFontRenderer(), selectedText, currX, lineY, COLOR_CODE_SELECTED, false);
                 currX += selectedWidth;
 
                 final String postfixString = line.substring(prefix + selected);
-                graphics.drawString(getFontRenderer(), postfixString, currX, lineY, COLOR_CODE, false);
+                graphics.text(getFontRenderer(), postfixString, currX, lineY, COLOR_CODE, false);
             } else {
                 // No selection here, just draw the line. Get it? "draw the line"?
-                graphics.drawString(getFontRenderer(), line.toString(), lineX, lineY, COLOR_CODE, false);
+                graphics.text(getFontRenderer(), line.toString(), lineX, lineY, COLOR_CODE, false);
             }
 
             position += line.length() + 1;
@@ -702,7 +702,7 @@ public final class CodeBookScreen extends Screen {
         }
     }
 
-    private void drawTextCursor(final GuiGraphics graphics) {
+    private void drawTextCursor(final GuiGraphicsExtractor graphics) {
         if (System.currentTimeMillis() % 800 <= 400) {
             final int line = indexToLine(selectionEnd);
             final int column = indexToColumn(selectionEnd);
@@ -738,7 +738,7 @@ public final class CodeBookScreen extends Screen {
         }
 
         @Override
-        protected void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks) {
+        protected void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTicks) {
             final int offsetX = isHoveredOrFocusedUsingKeyboard() ? BUTTON_WIDTH : 0;
             final int offsetY = type == PageChangeType.Previous ? BUTTON_HEIGHT : 0;
             graphics.blit(RenderPipelines.GUI_TEXTURED, Textures.LOCATION_GUI_BOOK_CODE_BACKGROUND,
@@ -762,7 +762,7 @@ public final class CodeBookScreen extends Screen {
         }
 
         @Override
-        protected void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks) {
+        protected void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTicks) {
             final int offsetX = isHoveredOrFocusedUsingKeyboard() ? BUTTON_WIDTH : 0;
             graphics.blit(RenderPipelines.GUI_TEXTURED, Textures.LOCATION_GUI_BOOK_CODE_BACKGROUND,
                 getX(), getY(), TEXTURE_X + offsetX, TEXTURE_Y, BUTTON_WIDTH, BUTTON_HEIGHT, 256, 256);

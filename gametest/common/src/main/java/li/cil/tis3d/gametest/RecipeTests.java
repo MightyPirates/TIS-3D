@@ -15,6 +15,7 @@ import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -154,7 +155,10 @@ public final class RecipeTests {
         assertEquals(helper, id + " result count", expected.getCount(), result.getCount());
 
         final List<ItemStack> expectedLeftovers = inputs.stream()
-            .map(input -> input.isEmpty() ? ItemStack.EMPTY : input.getItem().getCraftingRemainder())
+            .map(input -> {
+                final ItemStackTemplate remainder = input.getItem().getCraftingRemainder();
+                return remainder != null ? remainder.create() : ItemStack.EMPTY;
+            })
             .toList();
 
         menu.quickMoveStack(player, menu.getResultSlot().index);

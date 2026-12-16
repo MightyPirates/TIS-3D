@@ -56,7 +56,7 @@ public final class RandomModule extends AbstractModule {
         final Pipe sendingPipe = getCasing().getSendingPipe(getFace(), port);
         if (!sendingPipe.isWriting()) {
             final Level level = getCasing().getCasingLevel();
-            final RandomSource random = level.random;
+            final RandomSource random = level.getRandom();
             final short value = (short) random.nextInt(0xFFFF + 1);
             sendingPipe.beginWrite(value);
         }

@@ -17,6 +17,7 @@ sourceSets.main {
 
 loom {
     accessWidenerPath.set(project(":common").loom.accessWidenerPath)
+    injectAccessWidener(tasks.named<Jar>("jar"))
 
     runs {
         named("client") { runDirectory.set(file("run/client")) }
@@ -47,28 +48,28 @@ repositories {
     }
 }
 
-configurations.named("modRuntimeOnly") { extendsFrom(devOnlyMods) }
+configurations.named("runtimeOnly") { extendsFrom(devOnlyMods) }
 
 dependencies {
-    modImplementation(libs.fabric.loader)
-    modApi(libs.fabric.api)
-    modApi(libs.fabric.architectury)
-
-    // Allows `remapSourcesJar` to resolve `@ExpectPlatform` in the common sources it bundles.
-    compileOnly(libs.architectury.injectables)
+    implementation(libs.fabric.loader)
+    api(libs.fabric.api)
+    api(libs.fabric.architectury)
 
     if (useLocalMarkdownManual) {
-        modImplementation(files(markdownManualJar("fabric", "fabric-*.jar")))
+        implementation(files(markdownManualJar("fabric", "fabric-*.jar")))
     } else {
-        modImplementation(libs.fabric.manual)
+        implementation(libs.fabric.manual)
     }
-    modImplementation(libs.fabric.forgeConfigPort)
+    implementation(libs.fabric.forgeConfigPort)
 
     // Not used by mod, just for dev convenience.
-    devOnlyMods(libs.jei.fabric)
+    devOnlyMods(libs.jei.fabric) {
+        exclude(group = "net.fabricmc")
+        exclude(group = "net.fabricmc.fabric-api")
+    }
 
     // Only the game test run gets the game test mod, so runClient and runServer never load it.
-    gameTestRuntime(project(path = ":gametest-fabric", configuration = "namedElements")) { isTransitive = false }
+    gameTestRuntime(project(path = ":gametest-fabric")) { isTransitive = false }
 
 }
 
@@ -91,10 +92,6 @@ tasks {
         filesMatching("fabric.mod.json") {
             expand(properties)
         }
-    }
-
-    remapJar {
-        injectAccessWidener.set(true)
     }
 }
 

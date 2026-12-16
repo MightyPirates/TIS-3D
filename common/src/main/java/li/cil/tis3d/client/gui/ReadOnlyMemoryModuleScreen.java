@@ -10,7 +10,7 @@ import li.cil.tis3d.common.network.Network;
 import li.cil.tis3d.common.network.message.ClientReadOnlyMemoryModuleDataMessage;
 import li.cil.tis3d.util.Color;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -36,10 +36,7 @@ public final class ReadOnlyMemoryModuleScreen extends AbstractContainerScreen<Re
     private long initTime;
 
     public ReadOnlyMemoryModuleScreen(final ReadOnlyMemoryModuleContainer container, final Inventory playerInventory, final Component title) {
-        super(container, playerInventory, title);
-
-        imageWidth = 190;
-        imageHeight = 130;
+        super(container, playerInventory, title, 190, 130);
     }
 
     public void setData(final byte[] data) {
@@ -64,8 +61,8 @@ public final class ReadOnlyMemoryModuleScreen extends AbstractContainerScreen<Re
     }
 
     @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks) {
-        super.render(graphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTicks) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
         // Draw row and column headers.
         drawHeaders(graphics);
@@ -85,13 +82,14 @@ public final class ReadOnlyMemoryModuleScreen extends AbstractContainerScreen<Re
     }
 
     @Override
-    protected void renderBg(final GuiGraphics graphics, final float partialTicks, final int x, final int y) {
+    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTicks) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
         graphics.blit(RenderPipelines.GUI_TEXTURED, Textures.LOCATION_GUI_MEMORY,
             leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
     }
 
     @Override
-    protected void renderLabels(final GuiGraphics graphics, final int x, final int y) {
+    protected void extractLabels(final GuiGraphicsExtractor graphics, final int x, final int y) {
         // Suppress rendering of labels.
     }
 
@@ -209,7 +207,7 @@ public final class ReadOnlyMemoryModuleScreen extends AbstractContainerScreen<Re
         return col >= 0 && row >= 0 && col <= 0xF && row <= 0xF;
     }
 
-    private void drawHeaders(final GuiGraphics graphics) {
+    private void drawHeaders(final GuiGraphicsExtractor graphics) {
         // Columns headers (top).
         final var matrixStack = graphics.pose();
         matrixStack.pushMatrix();
@@ -230,7 +228,7 @@ public final class ReadOnlyMemoryModuleScreen extends AbstractContainerScreen<Re
         matrixStack.popMatrix();
     }
 
-    private void drawInitializing(final GuiGraphics graphics) {
+    private void drawInitializing(final GuiGraphicsExtractor graphics) {
         final float sinceInitialized = (System.currentTimeMillis() - initTime) / 1000f;
         if (receivedData && sinceInitialized > 0.5f) {
             return;
@@ -248,7 +246,7 @@ public final class ReadOnlyMemoryModuleScreen extends AbstractContainerScreen<Re
         matrixStack.popMatrix();
     }
 
-    private void drawMemory(final GuiGraphics graphics) {
+    private void drawMemory(final GuiGraphicsExtractor graphics) {
         final int visibleCells = (int) (System.currentTimeMillis() - initTime);
 
         final int selectedX = selectedCell & 0x0F;
@@ -285,7 +283,7 @@ public final class ReadOnlyMemoryModuleScreen extends AbstractContainerScreen<Re
         matrixStack.popMatrix();
     }
 
-    private void drawSelectionBox(final GuiGraphics graphics) {
+    private void drawSelectionBox(final GuiGraphicsExtractor graphics) {
         final int visibleCells = (int) (System.currentTimeMillis() - initTime) * 2;
         if (selectedCell > visibleCells) {
             return;

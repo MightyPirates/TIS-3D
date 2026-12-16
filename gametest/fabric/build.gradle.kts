@@ -1,7 +1,7 @@
 dependencies {
-    modImplementation(libs.fabric.loader)
-    modImplementation(libs.fabric.api)
-    modImplementation(libs.fabric.architectury)
+    implementation(libs.fabric.loader)
+    implementation(libs.fabric.api)
+    implementation(libs.fabric.architectury)
 
-    compileOnly(project(path = ":common", configuration = "namedElements"))
+    compileOnly(project(path = ":common"))
 }

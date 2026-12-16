@@ -20,8 +20,9 @@ import net.minecraft.client.data.models.model.ModelTemplate;
 import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
-import net.minecraft.client.renderer.block.model.VariantMutator;
+import net.minecraft.client.renderer.block.dispatch.VariantMutator;
 import net.minecraft.client.resources.model.UnbakedModel;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -108,7 +109,7 @@ public final class ModModelProvider extends ModelProvider {
             Items.BOOK_CODE, Items.BOOK_MANUAL, Items.KEY, Items.KEY_CREATIVE, Items.PRISM)) {
             final Identifier model = ModelTemplates.FLAT_ITEM.create(
                 modelLocation("item/" + item.getId().getPath()),
-                new TextureMapping().put(TextureSlot.LAYER0, modelLocation("item/" + item.getId().getPath())),
+                new TextureMapping().put(TextureSlot.LAYER0, new Material(modelLocation("item/" + item.getId().getPath()))),
                 blocks.modelOutput);
             blocks.itemModelOutput.accept(item.get(), ItemModelUtils.plainModel(model));
         }
@@ -139,9 +140,9 @@ public final class ModModelProvider extends ModelProvider {
         final Identifier model = MODULE_TEMPLATE.create(
             modelLocation("item/" + item.getId().getPath()),
             new TextureMapping()
-                .put(TextureSlot.LAYER0, modelLocation("block/casing_module"))
-                .put(TextureSlot.LAYER1, overlayTexture)
-                .put(TextureSlot.PARTICLE, modelLocation("block/casing_module")),
+                .put(TextureSlot.LAYER0, new Material(modelLocation("block/casing_module")))
+                .put(TextureSlot.LAYER1, new Material(overlayTexture))
+                .put(TextureSlot.PARTICLE, new Material(modelLocation("block/casing_module"))),
             blocks.modelOutput);
         blocks.itemModelOutput.accept(item.get(), ItemModelUtils.plainModel(model));
     }

@@ -2,11 +2,15 @@
 
 package li.cil.tis3d.client.renderer;
 
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import li.cil.tis3d.api.API;
+import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -17,24 +21,28 @@ import java.util.function.Function;
 
 public final class ModRenderType {
     public static final RenderPipeline UNLIT_PIPELINE = RenderPipeline
-        .builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+        .builder(RenderPipelines.GLOBALS_SNIPPET)
+        .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
         .withLocation(Identifier.fromNamespaceAndPath(API.MOD_ID, "pipeline/module_overlay"))
         .withVertexShader("core/position_color")
         .withFragmentShader("core/position_color")
-        .withBlend(BlendFunction.TRANSLUCENT)
-        .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
-        .withDepthWrite(false)
+        .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+        .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+        .withPrimitiveTopology(PrimitiveTopology.QUADS)
+        .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
         .build();
 
     public static final RenderPipeline UNLIT_TEXTURED_PIPELINE = RenderPipeline
-        .builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+        .builder(RenderPipelines.GLOBALS_SNIPPET)
+        .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
         .withLocation(Identifier.fromNamespaceAndPath(API.MOD_ID, "pipeline/module_overlay_textured"))
         .withVertexShader("core/position_tex_color")
         .withFragmentShader("core/position_tex_color")
-        .withSampler("Sampler0")
-        .withBlend(BlendFunction.TRANSLUCENT)
-        .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
-        .withDepthWrite(false)
+        .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+        .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+        .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+        .withPrimitiveTopology(PrimitiveTopology.QUADS)
+        .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
         .build();
 
     private static final RenderType UNLIT = RenderType.create(API.MOD_ID + "/module_overlay",

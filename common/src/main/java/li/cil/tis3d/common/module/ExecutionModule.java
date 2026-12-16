@@ -219,7 +219,7 @@ public final class ExecutionModule extends AbstractModuleWithRotation implements
             getState().reset();
             compile(code);
             if (compileError != null) {
-                player.displayClientMessage(Strings.getCompileError(compileError), false);
+                player.sendSystemMessage(Strings.getCompileError(compileError));
             }
             sendFullState();
         }

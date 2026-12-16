@@ -12,7 +12,6 @@ import org.gradle.api.services.BuildServiceParameters
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.bundling.Jar
 import org.gradle.api.tasks.compile.JavaCompile
-import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.kotlin.dsl.*
 import org.gradle.plugins.ide.idea.model.IdeaModel
 import java.util.concurrent.Callable
@@ -33,14 +32,13 @@ fun Project.devPlayerArgs(): List<String> {
 
 fun Project.configureJava() {
     extensions.configure<JavaPluginExtension> {
-        toolchain.languageVersion.set(JavaLanguageVersion.of(21))
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+        sourceCompatibility = JavaVersion.VERSION_25
+        targetCompatibility = JavaVersion.VERSION_25
     }
 
     tasks.withType<JavaCompile>().configureEach {
         options.encoding = "utf-8"
-        options.release.set(21)
+        options.release.set(25)
         options.compilerArgs.addAll(
             listOf(
                 "-Xlint:all,-processing,-serial,-classfile,-this-escape",
@@ -71,7 +69,7 @@ fun Project.configurePmd(vararg additionalExcludes: String) {
 fun Project.embedLicenses(vararg additionalLicenses: String) {
     val modId = property("modId") as String
 
-    tasks.withType<Jar>().matching { it.name == "jar" || it.name == "shadowJar" }.configureEach {
+    tasks.withType<Jar>().matching { it.name == "jar" }.configureEach {
         from(rootProject.file("LICENSE")) {
             rename { "${it}_${modId}" }
         }
@@ -253,8 +251,8 @@ fun Project.configureMavenPublishing(minecraftVersion: String, projectUrl: Strin
                     groupId = mavenGroup
                     artifactId = "${modId}-${minecraftVersion}-${project.name}"
                     version = modVersion
-                    artifact(tasks.named("remapJar"))
-                    artifact(tasks.named("remapSourcesJar"))
+                    artifact(tasks.named("jar"))
+                    artifact(tasks.named("sourcesJar"))
                     configurePom()
                 }
                 addStaticMavenRepo()

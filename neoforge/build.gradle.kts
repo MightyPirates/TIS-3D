@@ -19,6 +19,10 @@ sourceSets.main {
 loom {
     accessWidenerPath.set(project(":common").loom.accessWidenerPath)
 
+    neoForge {
+        convertAccessWideners(tasks.named<Jar>("jar"), "${modId}.accesswidener")
+    }
+
     runs {
         named("client") { runDirectory.set(file("run/client")) }
         named("server") { runDirectory.set(file("run/server")) }
@@ -54,14 +58,11 @@ repositories {
     maven("https://maven.neoforged.net/releases")
 }
 
-configurations.named("modRuntimeOnly") { extendsFrom(devOnlyMods) }
+configurations.named("runtimeOnly") { extendsFrom(devOnlyMods) }
 
 dependencies {
     neoForge(libs.neoforge.platform)
-    modImplementation(libs.neoforge.architectury)
-
-    // Allows `remapSourcesJar` to resolve `@ExpectPlatform` in the common sources it bundles.
-    compileOnly(libs.architectury.injectables)
+    implementation(libs.neoforge.architectury)
 
     // Not used by mod, just for dev convenience.
     devOnlyMods(libs.jei.neoforge)
@@ -69,9 +70,9 @@ dependencies {
     gameTestRuntime(project(":gametest-neoforge"))
 
     if (useLocalMarkdownManual) {
-        modImplementation(files(markdownManualJar("neoforge", "neoforge-*.jar")))
+        implementation(files(markdownManualJar("neoforge", "neoforge-*.jar")))
     } else {
-        modImplementation(libs.neoforge.manual)
+        implementation(libs.neoforge.manual)
     }
 }
 
@@ -89,10 +90,6 @@ tasks {
         filesMatching("META-INF/neoforge.mods.toml") {
             expand(properties)
         }
-    }
-
-    remapJar {
-        atAccessWideners.add("${modId}.accesswidener")
     }
 }
 

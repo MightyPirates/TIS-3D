@@ -11,5 +11,4 @@ public final class ControllerRenderState extends BlockEntityRenderState {
     @Nullable
     public ControllerBlockEntity.ControllerState controllerState;
     public boolean isObserverLookingAt;
-    public double distanceToCameraSq;
 }

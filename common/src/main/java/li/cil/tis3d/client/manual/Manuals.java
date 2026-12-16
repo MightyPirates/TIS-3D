@@ -44,11 +44,11 @@ public final class Manuals {
         tabs.register("blocks", () -> new ItemStackTab(
             ManualModel.LANGUAGE_KEY + "/block/index.md",
             Component.translatable("tis3d.manual.blocks"),
-            new ItemStack(Blocks.CONTROLLER.get())));
+            () -> new ItemStack(Blocks.CONTROLLER.get())));
         tabs.register("modules", () -> new ItemStackTab(
             ManualModel.LANGUAGE_KEY + "/item/index.md",
             Component.translatable("tis3d.manual.items"),
-            new ItemStack(Items.EXECUTION_MODULE.get())));
+            () -> new ItemStack(Items.EXECUTION_MODULE.get())));
         tabs.register("serial_protocols", () -> new TextureTab(
             ManualModel.LANGUAGE_KEY + "/protocols/index.md",
             Component.translatable("tis3d.manual.serial_protocols"),

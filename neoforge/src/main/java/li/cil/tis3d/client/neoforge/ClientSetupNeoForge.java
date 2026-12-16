@@ -26,7 +26,7 @@ public final class ClientSetupNeoForge {
         });
 
         NeoForge.EVENT_BUS.addListener((RenderGuiEvent.Pre event) -> {
-            if (Minecraft.getInstance().screen instanceof TerminalModuleScreen) {
+            if (Minecraft.getInstance().gui.screen() instanceof TerminalModuleScreen) {
                 event.setCanceled(true);
             }
         });

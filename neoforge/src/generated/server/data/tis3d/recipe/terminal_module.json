@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "D": "tis3d:display_module",
     "I": "#c:ingots/iron",
@@ -15,7 +14,6 @@
     " R "
   ],
   "result": {
-    "count": 1,
     "id": "tis3d:terminal_module"
   }
 }

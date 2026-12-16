@@ -45,18 +45,13 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
           validate-wrappers: true
       - name: Build with Gradle
         run: ./gradlew -PmodVersion='${{ steps.split_tag.outputs.mod_version }}' build
-
-      - name: Remove shadow JARs
-        run: |
-          rm fabric/build/libs/*-dev-shadow.jar
-          rm neoforge/build/libs/*-dev-shadow.jar
 
       - name: Add Artifacts to Github Release
         if: github.event_name == 'release'

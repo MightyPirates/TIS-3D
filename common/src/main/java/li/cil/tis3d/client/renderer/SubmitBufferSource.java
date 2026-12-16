@@ -4,43 +4,69 @@ package li.cil.tis3d.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import li.cil.manual.api.render.FontRenderer;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public final class SubmitBufferSource implements MultiBufferSource {
+public final class SubmitBufferSource {
     private final List<Segment> segments = new ArrayList<>();
 
-    private record Segment(RenderType renderType, Recorder recorder) {
-    }
-
-    @Override
     public VertexConsumer getBuffer(final RenderType renderType) {
-        if (!segments.isEmpty()) {
-            final Segment last = segments.get(segments.size() - 1);
-            if (last.renderType().equals(renderType)) {
-                return last.recorder();
-            }
+        if (!segments.isEmpty() && segments.getLast() instanceof final GeometrySegment last && last.renderType().equals(renderType)) {
+            return last.recorder();
         }
-        final Segment segment = new Segment(renderType, new Recorder());
+        final GeometrySegment segment = new GeometrySegment(renderType, new Recorder());
         segments.add(segment);
         return segment.recorder();
     }
 
+    public void addText(final FontRenderer fontRenderer, final CharSequence value, final int argb, final Matrix4fc pose) {
+        segments.add(new TextSegment(fontRenderer, value.toString(), argb, new Matrix4f(pose)));
+    }
+
     public void submitTo(final SubmitNodeCollector collector, final PoseStack poseStack) {
+        int order = 0;
         for (int i = 0; i < segments.size(); i++) {
             final Segment segment = segments.get(i);
-            if (segment.recorder().vertexCount == 0) {
-                continue;
+            if (i > 0 && !(segment instanceof TextSegment && segments.get(i - 1) instanceof TextSegment)) {
+                order++;
             }
-            final Recorder replay = segment.recorder().copy();
-            collector.order(i).submitCustomGeometry(poseStack, segment.renderType(),
-                (pose, consumer) -> replay.replay(consumer));
+            segment.submit(collector.order(order), poseStack);
         }
         segments.clear();
+    }
+
+    // --------------------------------------------------------------------- //
+
+    private interface Segment {
+        void submit(OrderedSubmitNodeCollector collector, PoseStack poseStack);
+    }
+
+    private record GeometrySegment(RenderType renderType, Recorder recorder) implements Segment {
+        @Override
+        public void submit(final OrderedSubmitNodeCollector collector, final PoseStack poseStack) {
+            if (recorder.vertexCount == 0) {
+                return;
+            }
+            final Recorder replay = recorder.copy();
+            collector.submitCustomGeometry(poseStack, renderType, (pose, consumer) -> replay.replay(consumer));
+        }
+    }
+
+    private record TextSegment(FontRenderer fontRenderer, String value, int argb, Matrix4f pose) implements Segment {
+        @Override
+        public void submit(final OrderedSubmitNodeCollector collector, final PoseStack poseStack) {
+            poseStack.pushPose();
+            poseStack.last().pose().set(pose);
+            fontRenderer.submit(value, argb, poseStack, collector);
+            poseStack.popPose();
+        }
     }
 
     // --------------------------------------------------------------------- //

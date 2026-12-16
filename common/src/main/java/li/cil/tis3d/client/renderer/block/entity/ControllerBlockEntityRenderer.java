@@ -5,12 +5,12 @@ package li.cil.tis3d.client.renderer.block.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import li.cil.tis3d.common.block.entity.ControllerBlockEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -36,7 +36,6 @@ public final class ControllerBlockEntityRenderer implements BlockEntityRenderer<
         BlockEntityRenderer.super.extractRenderState(controller, state, partialTicks, cameraPosition, crumbling);
 
         state.controllerState = controller.getState();
-        state.distanceToCameraSq = cameraPosition.distanceToSqr(Vec3.atCenterOf(controller.getBlockPos()));
 
         final HitResult hit = Minecraft.getInstance().hitResult;
         state.isObserverLookingAt = hit instanceof final BlockHitResult blockHit
@@ -52,6 +51,6 @@ public final class ControllerBlockEntityRenderer implements BlockEntityRenderer<
 
         // submitNameTag handles the billboarding and background for us.
         collector.submitNameTag(matrixStack, LABEL_ATTACHMENT, 0, state.controllerState.message,
-            true, LightTexture.pack(0xF, 0xF), state.distanceToCameraSq, camera);
+            true, LightCoordsUtil.pack(0xF, 0xF), camera);
     }
 }

@@ -17,8 +17,8 @@ public final class LevelUtils {
      * @return whether the block is loaded.
      */
     public static boolean isLoaded(final Level level, final BlockPos pos) {
-        final ChunkPos chunkPos = new ChunkPos(pos);
-        return level.getChunkSource().hasChunk(chunkPos.x, chunkPos.z);
+        final ChunkPos chunkPos = ChunkPos.containing(pos);
+        return level.getChunkSource().hasChunk(chunkPos.x(), chunkPos.z());
     }
 
     // --------------------------------------------------------------------- //

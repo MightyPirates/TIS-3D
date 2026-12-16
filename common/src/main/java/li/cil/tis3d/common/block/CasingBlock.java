@@ -222,7 +222,7 @@ public class CasingBlock extends BaseEntityBlock {
                 if (entity != null) {
                     entity.setNoPickUpDelay();
                     entity.playerTouch(player);
-                    level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.2f, 0.8f + level.random.nextFloat() * 0.1f);
+                    level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.2f, 0.8f + level.getRandom().nextFloat() * 0.1f);
                 }
             }
             return InteractionResult.SUCCESS;
@@ -242,7 +242,7 @@ public class CasingBlock extends BaseEntityBlock {
                     } else {
                         casing.setItem(face.ordinal(), insertedStack);
                     }
-                    level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.2f, 0.8f + level.random.nextFloat() * 0.1f);
+                    level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.2f, 0.8f + level.getRandom().nextFloat() * 0.1f);
                 }
                 return InteractionResult.SUCCESS;
             }

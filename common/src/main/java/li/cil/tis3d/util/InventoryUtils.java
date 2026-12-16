@@ -48,7 +48,7 @@ public final class InventoryUtils {
             return null;
         }
 
-        final RandomSource rng = level.random;
+        final RandomSource rng = level.getRandom();
 
         final double ox = towards.getStepX();
         final double oy = towards.getStepY();

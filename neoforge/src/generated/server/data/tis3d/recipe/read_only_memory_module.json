@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "I": "#c:ingots/iron",
     "P": "#c:glass_panes/colorless",
@@ -13,7 +12,6 @@
     " R "
   ],
   "result": {
-    "count": 1,
     "id": "tis3d:read_only_memory_module"
   }
 }

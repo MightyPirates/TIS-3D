@@ -8,10 +8,10 @@ import li.cil.manual.api.render.FontRenderer;
 import li.cil.tis3d.api.util.RenderContext;
 import li.cil.tis3d.util.Color;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.HitResult;
@@ -23,7 +23,7 @@ public final class RenderContextImpl implements RenderContext {
     private static final int DETAIL_RENDER_RANGE = 8;
 
     private final PoseStack matrixStack;
-    private final MultiBufferSource buffer;
+    private final SubmitBufferSource buffer;
     private final Vec3 cameraPosition;
     private final HitResult cameraHitResult;
     private final float partialTicks;
@@ -32,7 +32,7 @@ public final class RenderContextImpl implements RenderContext {
 
     // --------------------------------------------------------------------- //
 
-    public RenderContextImpl(final PoseStack matrixStack, final MultiBufferSource buffer,
+    public RenderContextImpl(final PoseStack matrixStack, final SubmitBufferSource buffer,
                              final Vec3 cameraPosition, final HitResult cameraHitResult,
                              final float partialTicks, final int light, final int overlay) {
         this.matrixStack = matrixStack;
@@ -67,8 +67,8 @@ public final class RenderContextImpl implements RenderContext {
     }
 
     @Override
-    public MultiBufferSource getBuffer() {
-        return buffer;
+    public VertexConsumer getBuffer(final RenderType renderType) {
+        return buffer.getBuffer(renderType);
     }
 
     @Override
@@ -78,7 +78,7 @@ public final class RenderContextImpl implements RenderContext {
 
     @Override
     public void drawString(final FontRenderer fontRenderer, final CharSequence value, final int argb) {
-        fontRenderer.drawInBatch(value, argb, matrixStack.last().pose(), buffer);
+        buffer.addText(fontRenderer, value, argb, matrixStack.last().pose());
     }
 
     @Override
@@ -143,6 +143,6 @@ public final class RenderContextImpl implements RenderContext {
     // --------------------------------------------------------------------- //
 
     private static TextureAtlasSprite getSprite(final Identifier location) {
-        return Minecraft.getInstance().getAtlasManager().get(new Material(Textures.LOCATION_BLOCK_ATLAS, location));
+        return Minecraft.getInstance().getAtlasManager().get(new SpriteId(Textures.LOCATION_BLOCK_ATLAS, location));
     }
 }

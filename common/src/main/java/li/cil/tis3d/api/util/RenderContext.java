@@ -5,7 +5,7 @@ package li.cil.tis3d.api.util;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import li.cil.manual.api.render.FontRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -40,13 +40,14 @@ public interface RenderContext {
     float getPartialTicks();
 
     /**
-     * The current render buffer in use for this context.
+     * Get a vertex consumer for the specified render type.
      * <p>
-     * Used to obtain buffer builders for batched rendering.
+     * Geometry is drawn in the order it was added, across render types that use blending.
      *
-     * @return the current buffer.
+     * @param renderType the render type to draw with.
+     * @return the vertex consumer for the render type.
      */
-    MultiBufferSource getBuffer();
+    VertexConsumer getBuffer(RenderType renderType);
 
     /**
      * Utility method to determine if the observer we are rendering for is close enough so that detailed

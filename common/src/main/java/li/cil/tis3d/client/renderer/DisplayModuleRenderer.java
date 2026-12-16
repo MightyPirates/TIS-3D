@@ -25,7 +25,7 @@ public final class DisplayModuleRenderer {
     public static void render(final DisplayModule module, final RenderContext context) {
         final Entry entry = ENTRIES.computeIfAbsent(module, unused -> new Entry());
         entry.validate(module);
-        context.drawQuad(context.getBuffer().getBuffer(entry.getOrCreateRenderLayer()),
+        context.drawQuad(context.getBuffer(entry.getOrCreateRenderLayer()),
             DisplayModule.MARGIN / 32f, DisplayModule.MARGIN / 32f,
             DisplayModule.RESOLUTION / 32f, DisplayModule.RESOLUTION / 32f);
     }
@@ -87,12 +87,12 @@ public final class DisplayModuleRenderer {
             final Minecraft minecraft = Minecraft.getInstance();
             if (textureId != null) {
                 final Identifier id = textureId;
-                minecraft.doRunTask(() -> minecraft.getTextureManager().release(id));
+                minecraft.execute(() -> minecraft.getTextureManager().release(id));
                 textureId = null;
             }
             if (texture != null) {
                 final DynamicTexture toClose = texture;
-                minecraft.doRunTask(toClose::close);
+                minecraft.execute(toClose::close);
                 texture = null;
             }
             renderLayer = null;

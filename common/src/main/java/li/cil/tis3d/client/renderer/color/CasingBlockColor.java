@@ -6,29 +6,29 @@ import li.cil.tis3d.api.machine.Face;
 import li.cil.tis3d.api.module.Module;
 import li.cil.tis3d.api.module.traits.ModuleWithBakedModel;
 import li.cil.tis3d.common.block.entity.CasingBlockEntity;
-import net.minecraft.client.color.block.BlockColor;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-import javax.annotation.Nullable;
 import java.util.OptionalInt;
 
-public final class CasingBlockColor implements BlockColor {
+public final class CasingBlockColor implements BlockTintSource {
     @Override
-    public int getColor(final BlockState state, @Nullable final BlockAndTintGetter level, @Nullable final BlockPos pos, final int tintIndex) {
-        if (level == null || pos == null) {
-            return 0;
-        }
+    public int color(final BlockState state) {
+        return -1;
+    }
 
+    @Override
+    public int colorInWorld(final BlockState state, final BlockAndTintGetter level, final BlockPos pos) {
         final BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof final CasingBlockEntity casing) {
             for (final Face face : Face.VALUES) {
                 final Module module = casing.getModule(face);
                 if (module instanceof final ModuleWithBakedModel moduleWithModel) {
                     if (moduleWithModel.hasModel()) {
-                        final OptionalInt optional = moduleWithModel.getTintColor(level, pos, tintIndex);
+                        final OptionalInt optional = moduleWithModel.getTintColor(level, pos);
                         if (optional.isPresent()) {
                             return optional.getAsInt();
                         }
@@ -37,6 +37,6 @@ public final class CasingBlockColor implements BlockColor {
             }
         }
 
-        return 0;
+        return -1;
     }
 }

@@ -15,16 +15,16 @@ import li.cil.tis3d.common.block.entity.CasingBlockEntity;
 import li.cil.tis3d.common.item.Items;
 import li.cil.tis3d.common.network.Network;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -89,7 +89,7 @@ public final class CasingBlockEntityRenderer implements BlockEntityRenderer<Casi
         if (casing.getLevel() != null) {
             for (final Direction side : DIRECTIONS) {
                 final BlockPos neighborPos = casing.getBlockPos().relative(side);
-                state.neighborLight[side.ordinal()] = LevelRenderer.getLightColor(casing.getLevel(), neighborPos);
+                state.neighborLight[side.ordinal()] = LightCoordsUtil.getLightCoords(casing.getLevel(), neighborPos);
             }
         }
 

@@ -61,20 +61,20 @@ public final class Network {
     // --------------------------------------------------------------------- //
 
     public static void initialize() {
-        registerMessage(CodeBookDataMessage.class, CodeBookDataMessage::new, NetworkManager.clientToServer());
-        registerMessage(ServerCasingDataMessage.class, ServerCasingDataMessage::new, NetworkManager.serverToClient());
-        registerMessage(ClientCasingDataMessage.class, ClientCasingDataMessage::new, NetworkManager.clientToServer());
-        registerMessage(CasingEnabledStateMessage.class, CasingEnabledStateMessage::new, NetworkManager.serverToClient());
-        registerMessage(CasingLockedStateMessage.class, CasingLockedStateMessage::new, NetworkManager.serverToClient());
-        registerMessage(CasingInventoryMessage.class, CasingInventoryMessage::new, NetworkManager.serverToClient());
-        registerMessage(HaltAndCatchFireMessage.class, HaltAndCatchFireMessage::new, NetworkManager.serverToClient());
-        registerMessage(RedstoneParticleEffectMessage.class, RedstoneParticleEffectMessage::new, NetworkManager.serverToClient());
-        registerMessage(ReceivingPipeLockedStateMessage.class, ReceivingPipeLockedStateMessage::new, NetworkManager.serverToClient());
-        registerMessage(ServerReadOnlyMemoryModuleDataMessage.class, ServerReadOnlyMemoryModuleDataMessage::new, NetworkManager.serverToClient());
-        registerMessage(ClientReadOnlyMemoryModuleDataMessage.class, ClientReadOnlyMemoryModuleDataMessage::new, NetworkManager.clientToServer());
-        registerMessage(ControllerStateMessage.class, ControllerStateMessage::new, NetworkManager.serverToClient());
-        registerMessage(ClientCasingLoadedMessage.class, ClientCasingLoadedMessage::new, NetworkManager.clientToServer());
-        registerMessage(ServerCasingInitializeMessage.class, ServerCasingInitializeMessage::new, NetworkManager.serverToClient());
+        registerMessage(CodeBookDataMessage.class, CodeBookDataMessage::new, NetworkManager.Side.C2S);
+        registerMessage(ServerCasingDataMessage.class, ServerCasingDataMessage::new, NetworkManager.Side.S2C);
+        registerMessage(ClientCasingDataMessage.class, ClientCasingDataMessage::new, NetworkManager.Side.C2S);
+        registerMessage(CasingEnabledStateMessage.class, CasingEnabledStateMessage::new, NetworkManager.Side.S2C);
+        registerMessage(CasingLockedStateMessage.class, CasingLockedStateMessage::new, NetworkManager.Side.S2C);
+        registerMessage(CasingInventoryMessage.class, CasingInventoryMessage::new, NetworkManager.Side.S2C);
+        registerMessage(HaltAndCatchFireMessage.class, HaltAndCatchFireMessage::new, NetworkManager.Side.S2C);
+        registerMessage(RedstoneParticleEffectMessage.class, RedstoneParticleEffectMessage::new, NetworkManager.Side.S2C);
+        registerMessage(ReceivingPipeLockedStateMessage.class, ReceivingPipeLockedStateMessage::new, NetworkManager.Side.S2C);
+        registerMessage(ServerReadOnlyMemoryModuleDataMessage.class, ServerReadOnlyMemoryModuleDataMessage::new, NetworkManager.Side.S2C);
+        registerMessage(ClientReadOnlyMemoryModuleDataMessage.class, ClientReadOnlyMemoryModuleDataMessage::new, NetworkManager.Side.C2S);
+        registerMessage(ControllerStateMessage.class, ControllerStateMessage::new, NetworkManager.Side.S2C);
+        registerMessage(ClientCasingLoadedMessage.class, ClientCasingLoadedMessage::new, NetworkManager.Side.C2S);
+        registerMessage(ServerCasingInitializeMessage.class, ServerCasingInitializeMessage::new, NetworkManager.Side.S2C);
 
         TickEvent.SERVER_POST.register(server -> {
             flushCasingQueues(Side.DEDICATED_SERVER);
@@ -99,7 +99,7 @@ public final class Network {
         final StreamCodec<RegistryFriendlyByteBuf, T> codec = CustomPacketPayload.codec(AbstractMessage::toBytes, decoder::apply);
         MESSAGE_TYPES.put(type, payloadType);
 
-        if (side == NetworkManager.serverToClient() && Platform.getEnv() != EnvType.CLIENT) {
+        if (side == NetworkManager.Side.S2C && Platform.getEnv() != EnvType.CLIENT) {
             NetworkManager.registerS2CPayloadType(payloadType, codec);
         } else {
             NetworkManager.registerReceiver(side, payloadType, codec, (message, context) ->
