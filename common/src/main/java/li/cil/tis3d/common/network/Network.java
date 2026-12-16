@@ -3,6 +3,7 @@
 package li.cil.tis3d.common.network;
 
 import dev.architectury.event.events.client.ClientTickEvent;
+import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.event.events.common.TickEvent;
 import dev.architectury.networking.NetworkManager;
 import dev.architectury.platform.Platform;
@@ -78,6 +79,14 @@ public final class Network {
         TickEvent.SERVER_POST.register(server -> {
             flushCasingQueues(Side.DEDICATED_SERVER);
             flushParticleQueue();
+        });
+        LifecycleEvent.SERVER_STOPPED.register(server -> {
+            serverQueues.clear();
+            particleQueue.clear();
+            throttleServer = 0;
+            packetsSentServer = 0;
+            particleSendInterval = TICK_TIME;
+            lastParticlesSent = 0;
         });
         if (Platform.getEnv() == EnvType.CLIENT) {
             ClientTickEvent.CLIENT_POST.register(client -> flushCasingQueues(Side.CLIENT));
